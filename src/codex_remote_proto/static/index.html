@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Codex Remote Prototype</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <p class="eyebrow">Shared Codex</p>
+          <h1>Remote Threads</h1>
+          <p class="muted" id="status-line">Connecting...</p>
+        </div>
+
+        <div class="sidebar-controls">
+          <button id="new-thread" class="primary-button">New Thread</button>
+          <input id="thread-search" type="search" placeholder="Search past threads" />
+        </div>
+
+        <div id="thread-list" class="thread-list"></div>
+      </aside>
+
+      <main class="main">
+        <section class="topbar">
+          <div class="mode-card">
+            <p class="eyebrow">Execution Mode</p>
+            <div class="mode-toggle">
+              <button id="mode-readonly" class="mode-button active" data-mode="readonly">
+                Read Only
+              </button>
+              <button id="mode-edit" class="mode-button" data-mode="edit">
+                Edit All
+              </button>
+            </div>
+            <p class="mode-description" id="mode-description">
+              Full file reads, live web search, no edits, no confirmations.
+            </p>
+          </div>
+
+          <div class="cwd-card">
+            <label for="cwd-input">Working Directory</label>
+            <input id="cwd-input" type="text" />
+          </div>
+        </section>
+
+        <section id="chat-view" class="chat-view empty">
+          <div class="empty-state">
+            <p class="eyebrow">Prototype</p>
+            <h2>Load a thread or start a new one</h2>
+            <p>
+              This UI reads and writes Codex's native thread history through
+              <code>app-server</code>.
+            </p>
+          </div>
+        </section>
+
+        <form id="composer" class="composer">
+          <textarea
+            id="message-input"
+            rows="3"
+            placeholder="Ask Codex to research, search, edit, or continue a previous thread"
+          ></textarea>
+          <div class="composer-actions">
+            <p class="muted" id="composer-status">Ready.</p>
+            <button class="primary-button" type="submit">Send</button>
+          </div>
+        </form>
+      </main>
+    </div>
+
+    <template id="message-template">
+      <article class="message">
+        <div class="message-meta"></div>
+        <pre class="message-body"></pre>
+      </article>
+    </template>
+
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>

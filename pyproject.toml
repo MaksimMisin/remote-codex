@@ -1,0 +1,28 @@
+[project]
+name = "codex-remote-proto"
+version = "0.1.0"
+description = "Prototype shared remote Codex app-server wrapper with thread browsing and mode switching"
+readme = "README.md"
+authors = [
+    { name = "Maksim Misin", email = "mishin1991@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "websockets",
+]
+
+[project.scripts]
+codex-remote-proto = "codex_remote_proto:main"
+
+[build-system]
+requires = ["uv_build>=0.9.6,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "playwright>=1.58.0",
+    "pytest>=9.0.2",
+]
