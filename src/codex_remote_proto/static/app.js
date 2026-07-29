@@ -53,10 +53,19 @@ function renderStatus() {
     return;
   }
   const account = state.status.account;
+  const model = [state.status.model, state.status.modelReasoningEffort]
+    .filter(Boolean)
+    .join(" · ");
   if (account?.email) {
-    elements.statusLine.textContent = `${account.email} · ${account.planType || account.type}`;
+    elements.statusLine.textContent = [
+      `${account.email} · ${account.planType || account.type}`,
+      model,
+    ].filter(Boolean).join(" · ");
   } else if (account?.type) {
-    elements.statusLine.textContent = `${account.type} auth active`;
+    elements.statusLine.textContent = [
+      `${account.type} auth active`,
+      model,
+    ].filter(Boolean).join(" · ");
   } else if (state.status.requiresOpenaiAuth) {
     elements.statusLine.textContent = "Codex auth required";
   } else {

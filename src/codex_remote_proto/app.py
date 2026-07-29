@@ -52,7 +52,10 @@ def _app_state(request: Request) -> tuple[Settings, CodexAppServer]:
 def create_app() -> FastAPI:
     settings = load_settings()
     manager = ManagedCodexProcess(settings)
-    client = CodexAppServer(settings.codex_ws_url)
+    client = CodexAppServer(
+        settings.codex_ws_url,
+        capability_token=settings.codex_app_server_token,
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -87,6 +90,8 @@ def create_app() -> FastAPI:
             "requiresOpenaiAuth": account.get("requiresOpenaiAuth"),
             "defaultCwd": settings.default_cwd,
             "model": settings.model,
+            "modelReasoningEffort": settings.model_reasoning_effort,
+            "planModeReasoningEffort": settings.plan_mode_reasoning_effort,
             "webSearch": settings.web_search,
             "codexWsUrl": settings.codex_ws_url,
             "manageAppServer": settings.manage_app_server,
@@ -129,6 +134,8 @@ def create_app() -> FastAPI:
                 mode=payload.mode,
                 cwd=cwd,
                 model=settings.model,
+                model_reasoning_effort=settings.model_reasoning_effort,
+                plan_mode_reasoning_effort=settings.plan_mode_reasoning_effort,
                 web_search=settings.web_search,
             )
         except AppServerError as exc:
@@ -150,6 +157,8 @@ def create_app() -> FastAPI:
                 mode=payload.mode,
                 cwd=cwd,
                 model=settings.model,
+                model_reasoning_effort=settings.model_reasoning_effort,
+                plan_mode_reasoning_effort=settings.plan_mode_reasoning_effort,
                 web_search=settings.web_search,
             )
         except AppServerError as exc:
@@ -172,6 +181,8 @@ def create_app() -> FastAPI:
                 mode=payload.mode,
                 cwd=cwd,
                 model=settings.model,
+                model_reasoning_effort=settings.model_reasoning_effort,
+                plan_mode_reasoning_effort=settings.plan_mode_reasoning_effort,
                 web_search=settings.web_search,
             )
         except AppServerError as exc:

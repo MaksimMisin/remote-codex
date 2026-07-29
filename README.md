@@ -14,6 +14,10 @@ It uses Codex's native thread/session store for persistence, so threads created 
   - `readonly`: full file read access, live web search, network enabled, no edits.
   - `edit`: full filesystem access, network enabled, no confirmations.
 - Can run `codex app-server` itself, or connect to an already running remote app-server.
+- Defaults every server, web, and native client thread to `gpt-5.6-luna` with
+  `max` reasoning effort (including plan mode).
+- Includes `playwright-cli`, a headed Chromium browser, and a noVNC view for
+  browser-driven Codex work.
 
 ## Local run
 
@@ -42,8 +46,14 @@ Useful environment variables:
 - `CODEX_DEFAULT_CWD`
 - `CODEX_APP_SERVER_HOST`
 - `CODEX_APP_SERVER_PORT`
+- `CODEX_APP_SERVER_TOKEN` (required for a non-loopback listener; Docker
+  generates and persists one when it is not supplied)
+- `CODEX_APP_SERVER_TOKEN_FILE`
 - `CODEX_REMOTE_WS_URL`
-- `CODEX_MODEL`
+- `CODEX_MODEL` (defaults to `gpt-5.6-luna`)
+- `CODEX_MODEL_REASONING_EFFORT` (defaults to `max`)
+- `CODEX_PLAN_MODE_REASONING_EFFORT` (defaults to `max`)
+- `CODEX_WEB_SEARCH` (defaults to `live`)
 - `OPENAI_API_KEY`
 - `CODEX_HOME`
 
@@ -58,13 +68,46 @@ docker compose up --build
 Open:
 
 - Web UI: `http://127.0.0.1:8080`
-- Native remote CLI target: `ws://127.0.0.1:4517`
+- Native remote client target: `ws://127.0.0.1:4517` (Bearer capability token
+  required)
+- Headed browser: `http://127.0.0.1:6080/vnc.html?autoconnect=true&resize=scale`
+
+All published ports are bound to `127.0.0.1` by default. For a remote host,
+tunnel the ports instead of exposing this zero-confirmation runtime publicly:
+
+```bash
+ssh -L 8080:127.0.0.1:8080 -L 4517:127.0.0.1:4517 -L 6080:127.0.0.1:6080 your-host
+```
+
+The wrapper uses the app-server capability token internally. A native
+WebSocket client must include the same value as `Authorization: Bearer ...`;
+retrieve the Docker-generated token only over a trusted shell session:
+
+```bash
+docker compose exec app cat /codex-home/app-server.capability-token
+```
+
+The image installs a Codex-discoverable `playwright-cli` skill. Ask Remote
+Codex to use `$playwright-cli`, or invoke it directly:
+
+```bash
+docker compose exec app playwright-cli -s=browser open https://example.com
+docker compose exec app playwright-cli -s=browser eval 'document.title'
+docker compose exec app playwright-cli -s=browser close
+```
+
+Chromium is headed by default and is rendered on the noVNC display. Use
+`--headed` explicitly when a command or runbook needs to make this requirement
+clear.
 
 If you prefer ChatGPT login instead of `OPENAI_API_KEY`, run this once against the persistent volume:
 
 ```bash
 docker compose exec app codex login
 ```
+
+`OPENAI_API_KEY` must be an OpenAI API key. Do not relabel a key for another
+provider as an OpenAI key.
 
 ## Notes
 

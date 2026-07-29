@@ -1,0 +1,4 @@
+interface:
+  display_name: "Playwright CLI"
+  short_description: "Run headed browser automation with Playwright CLI."
+  default_prompt: "Use Playwright CLI to browse and test this web application in the headed browser."

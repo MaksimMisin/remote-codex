@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Self
 
 from websockets.asyncio.client import connect
 
@@ -24,13 +24,21 @@ class TurnResult:
 
 
 class _Connection:
-    def __init__(self, url: str):
+    def __init__(self, url: str, capability_token: str | None = None):
         self.url = url
+        self.capability_token = capability_token
         self._next_id = 1
         self._ws = None
 
-    async def __aenter__(self) -> "_Connection":
-        self._ws = await connect(self.url, max_size=10_000_000)
+    async def __aenter__(self) -> Self:
+        headers = None
+        if self.capability_token:
+            headers = {"Authorization": f"Bearer {self.capability_token}"}
+        self._ws = await connect(
+            self.url,
+            max_size=10_000_000,
+            additional_headers=headers,
+        )
         await self.rpc(
             "initialize",
             {
@@ -110,11 +118,12 @@ class _Connection:
 
 
 class CodexAppServer:
-    def __init__(self, url: str):
+    def __init__(self, url: str, capability_token: str | None = None):
         self.url = url
+        self.capability_token = capability_token
 
     def connection(self) -> _Connection:
-        return _Connection(self.url)
+        return _Connection(self.url, self.capability_token)
 
     async def account_read(self) -> dict[str, Any]:
         async with self.connection() as conn:
@@ -162,7 +171,9 @@ class CodexAppServer:
         *,
         mode: Mode,
         cwd: str,
-        model: str | None,
+        model: str,
+        model_reasoning_effort: str,
+        plan_mode_reasoning_effort: str,
         web_search: str,
     ) -> dict[str, Any]:
         async with self.connection() as conn:
@@ -172,6 +183,8 @@ class CodexAppServer:
                     mode=mode,
                     cwd=cwd,
                     model=model,
+                    model_reasoning_effort=model_reasoning_effort,
+                    plan_mode_reasoning_effort=plan_mode_reasoning_effort,
                     web_search=web_search,
                 ),
             )
@@ -182,7 +195,9 @@ class CodexAppServer:
         text: str,
         mode: Mode,
         cwd: str,
-        model: str | None,
+        model: str,
+        model_reasoning_effort: str,
+        plan_mode_reasoning_effort: str,
         web_search: str,
     ) -> dict[str, Any]:
         async with self.connection() as conn:
@@ -192,6 +207,8 @@ class CodexAppServer:
                     mode=mode,
                     cwd=cwd,
                     model=model,
+                    model_reasoning_effort=model_reasoning_effort,
+                    plan_mode_reasoning_effort=plan_mode_reasoning_effort,
                     web_search=web_search,
                 ),
             )
@@ -202,6 +219,8 @@ class CodexAppServer:
                     text=text,
                     mode=mode,
                     cwd=cwd,
+                    model=model,
+                    model_reasoning_effort=model_reasoning_effort,
                 )
             )
             thread = await conn.rpc(
@@ -222,7 +241,9 @@ class CodexAppServer:
         text: str,
         mode: Mode,
         cwd: str,
-        model: str | None,
+        model: str,
+        model_reasoning_effort: str,
+        plan_mode_reasoning_effort: str,
         web_search: str,
     ) -> dict[str, Any]:
         async with self.connection() as conn:
@@ -233,6 +254,8 @@ class CodexAppServer:
                     mode=mode,
                     cwd=cwd,
                     model=model,
+                    model_reasoning_effort=model_reasoning_effort,
+                    plan_mode_reasoning_effort=plan_mode_reasoning_effort,
                     web_search=web_search,
                 ),
             )
@@ -242,6 +265,8 @@ class CodexAppServer:
                     text=text,
                     mode=mode,
                     cwd=cwd,
+                    model=model,
+                    model_reasoning_effort=model_reasoning_effort,
                 )
             )
             thread = await conn.rpc(

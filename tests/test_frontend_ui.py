@@ -7,7 +7,6 @@ from pathlib import Path
 
 from playwright.sync_api import Page, sync_playwright
 
-
 PACKAGE_ROOT = Path(__file__).resolve().parents[1] / "src" / "codex_remote_proto"
 
 
@@ -29,11 +28,31 @@ def _status_payload() -> dict:
         },
         "requiresOpenaiAuth": True,
         "defaultCwd": "/tmp/workspace",
-        "model": None,
+        "model": "gpt-5.6-luna",
+        "modelReasoningEffort": "max",
+        "planModeReasoningEffort": "max",
         "webSearch": "live",
         "codexWsUrl": "ws://127.0.0.1:4517",
         "manageAppServer": True,
     }
+
+
+def test_status_displays_the_default_model_and_effort() -> None:
+    server, url = _start_static_server()
+    try:
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(channel="chrome", headless=True)
+            page = browser.new_page(viewport={"width": 1400, "height": 900})
+            _route_json(page, "**/api/status", _status_payload())
+            _route_json(page, "**/api/threads*", {"data": [], "nextCursor": None})
+            page.goto(url)
+            page.wait_for_selector("#status-line")
+            status = page.locator("#status-line").inner_text()
+            browser.close()
+        assert "gpt-5.6-luna · max" in status
+    finally:
+        server.shutdown()
+        server.server_close()
 
 
 def _thread_preview(text: str) -> dict:

@@ -6,13 +6,24 @@ services:
       CODEX_REMOTE_PROTO_PORT: 8080
       CODEX_APP_SERVER_HOST: 0.0.0.0
       CODEX_APP_SERVER_PORT: 4517
+      CODEX_APP_SERVER_TOKEN: ${CODEX_APP_SERVER_TOKEN:-}
+      CODEX_APP_SERVER_TOKEN_FILE: /codex-home/app-server.capability-token
       CODEX_DEFAULT_CWD: /workspace
       CODEX_HOME: /codex-home
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      CODEX_MODEL: ${CODEX_MODEL:-}
+      CODEX_MODEL: ${CODEX_MODEL:-gpt-5.6-luna}
+      CODEX_MODEL_REASONING_EFFORT: ${CODEX_MODEL_REASONING_EFFORT:-max}
+      CODEX_PLAN_MODE_REASONING_EFFORT: ${CODEX_PLAN_MODE_REASONING_EFFORT:-max}
+      CODEX_WEB_SEARCH: ${CODEX_WEB_SEARCH:-live}
+      DISPLAY: :99
+      PLAYWRIGHT_MCP_HEADLESS: "false"
+      PWTEST_CLI_GLOBAL_CONFIG: /root
     ports:
-      - "8080:8080"
-      - "4517:4517"
+      - "${CODEX_REMOTE_BIND_ADDRESS:-127.0.0.1}:${CODEX_REMOTE_PROTO_PUBLISHED_PORT:-8080}:8080"
+      - "${CODEX_REMOTE_BIND_ADDRESS:-127.0.0.1}:${CODEX_APP_SERVER_PUBLISHED_PORT:-4517}:4517"
+      - "${CODEX_REMOTE_BIND_ADDRESS:-127.0.0.1}:${CODEX_BROWSER_PUBLISHED_PORT:-6080}:6080"
+    init: true
+    shm_size: 1gb
     volumes:
       - ./runtime/codex-home:/codex-home
       - ./runtime/workspace:/workspace
